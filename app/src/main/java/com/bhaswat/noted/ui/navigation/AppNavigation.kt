@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.bhaswat.noted.ui.screens.NoteDetailScreen
 import com.bhaswat.noted.ui.screens.NoteListScreen
 import com.bhaswat.noted.viewmodel.NoteViewModel
@@ -11,26 +12,35 @@ import com.bhaswat.noted.viewmodel.NoteViewModel
 @Composable
 fun SetupNavGraph(
     navController: NavHostController,
-    noteViewModel: NoteViewModel // Pass the ViewModel here
+    noteViewModel: NoteViewModel
 ) {
     NavHost(
         navController = navController,
-        startDestination = "noteListScreen"
+        startDestination = "noteList"
     ) {
-        composable("noteListScreen") {
-            // Pass the noteViewModel to the NoteListScreen
-            NoteListScreen(viewModel = noteViewModel, onNoteClick = { note ->
-                navController.navigate("noteDetailScreen/${note.id}")
-            })
+        composable("noteList") {
+            NoteListScreen(
+                viewModel = noteViewModel,
+                onNoteClick = { note ->
+                    navController.navigate("noteDetail/${note.id}")
+                },
+                onAddNoteClick = {
+                    navController.navigate("noteDetail/new")
+                }
+            )
         }
-        composable("noteDetailScreen/{noteId}") { backStackEntry ->
+        composable(
+            "noteDetail/{noteId}",
+            arguments = listOf(navArgument("noteId") { })
+        ) { backStackEntry ->
             val noteId = backStackEntry.arguments?.getString("noteId")
-            noteId?.let {
-                // Pass the noteViewModel to the NoteDetailScreen
-                NoteDetailScreen(noteId = it, noteViewModel = noteViewModel, onBack = {
+            NoteDetailScreen(
+                noteId = if (noteId == "new") null else noteId,
+                noteViewModel = noteViewModel,
+                onBack = {
                     navController.popBackStack()
-                })
-            }
+                }
+            )
         }
     }
 }
